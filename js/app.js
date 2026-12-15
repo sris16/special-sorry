@@ -783,30 +783,39 @@
       const btnWidth = noBtn.offsetWidth || 96;
       const btnHeight = noBtn.offsetHeight || 44;
 
+      const viewportW = document.documentElement.clientWidth || window.innerWidth;
+      const viewportH = document.documentElement.clientHeight || window.innerHeight;
+      const arenaLeftInner = arenaRect.left + arena.clientLeft;
+      const arenaTopInner = arenaRect.top + arena.clientTop;
+
       const pad = 10;
-      const minX = Math.max(pad, -arenaRect.left + pad);
-      const maxX = Math.min(
+      const rawMinX = Math.max(pad, pad - arenaLeftInner);
+      const rawMaxX = Math.min(
         arena.clientWidth - btnWidth - pad,
-        window.innerWidth - arenaRect.left - btnWidth - pad
+        viewportW - arenaLeftInner - btnWidth - pad
       );
-      const minY = Math.max(pad, -arenaRect.top + pad);
-      const maxY = Math.min(
+      const rawMinY = Math.max(pad, pad - arenaTopInner);
+      const rawMaxY = Math.min(
         arena.clientHeight - btnHeight - pad,
-        window.innerHeight - arenaRect.top - btnHeight - pad
+        viewportH - arenaTopInner - btnHeight - pad
       );
 
-      const safeMaxX = Math.max(minX, maxX);
-      const safeMaxY = Math.max(minY, maxY);
+      const hardMaxX = Math.max(0, arena.clientWidth - btnWidth);
+      const hardMaxY = Math.max(0, arena.clientHeight - btnHeight);
+      const minX = Math.min(rawMinX, hardMaxX);
+      const maxX = Math.max(minX, Math.min(rawMaxX, hardMaxX));
+      const minY = Math.min(rawMinY, hardMaxY);
+      const maxY = Math.max(minY, Math.min(rawMaxY, hardMaxY));
 
       let chosenX = minX;
       let chosenY = minY;
 
-      for (let attempt = 0; attempt < 18; attempt += 1) {
-        const candidateX = minX + Math.random() * (safeMaxX - minX);
-        const candidateY = minY + Math.random() * (safeMaxY - minY);
+      for (let attempt = 0; attempt < 22; attempt += 1) {
+        const candidateX = minX + Math.random() * (maxX - minX);
+        const candidateY = minY + Math.random() * (maxY - minY);
 
-        const candScreenLeft = arenaRect.left + candidateX;
-        const candScreenTop = arenaRect.top + candidateY;
+        const candScreenLeft = arenaLeftInner + candidateX;
+        const candScreenTop = arenaTopInner + candidateY;
         const overlapsYes =
           candScreenLeft < yesRect.right + 10 &&
           candScreenLeft + btnWidth > yesRect.left - 10 &&
@@ -819,8 +828,8 @@
       }
 
       noBtn.classList.add('is-escaping');
-      noBtn.style.left = `${chosenX}px`;
-      noBtn.style.top = `${chosenY}px`;
+      noBtn.style.left = `${Math.round(chosenX)}px`;
+      noBtn.style.top = `${Math.round(chosenY)}px`;
     }
 
     [5, 6, 7].forEach((stageNum) => {
@@ -832,13 +841,14 @@
       if (!arena || !yesBtn || !noBtn) return;
 
       let lastEscapeAt = 0;
+      let lastTouchAt = 0;
+      let lastEscapeTouchAt = 0;
 
-      const handleEscapeAttempt = (event) => {
-        if (noAttempts[stageNum] >= 10) return;
+      const runEscapeAttempt = () => {
+        if (noAttempts[stageNum] >= 10) return false;
 
-        event.preventDefault();
         const now = Date.now();
-        if (now - lastEscapeAt < 140) return;
+        if (now - lastEscapeAt < 140) return false;
         lastEscapeAt = now;
 
         noAttempts[stageNum] += 1;
@@ -856,13 +866,35 @@
           noBtn.classList.add('is-caught');
         }
         moveNoButtonSafely(stageNum, arena, yesBtn, noBtn);
+        return true;
       };
 
-      noBtn.addEventListener('mouseenter', handleEscapeAttempt);
-      noBtn.addEventListener('touchstart', handleEscapeAttempt, { passive: false });
+      noBtn.addEventListener('mouseenter', () => {
+        if (Date.now() - lastTouchAt < 500) return;
+        runEscapeAttempt();
+      });
+
+      noBtn.addEventListener(
+        'touchstart',
+        (event) => {
+          lastTouchAt = Date.now();
+          if (noAttempts[stageNum] < 10) {
+            event.preventDefault();
+            lastEscapeTouchAt = Date.now();
+            runEscapeAttempt();
+          }
+        },
+        { passive: false }
+      );
+
       noBtn.addEventListener('click', (event) => {
+        if (Date.now() - lastEscapeTouchAt < 500) {
+          event.preventDefault();
+          return;
+        }
         if (noAttempts[stageNum] < 10) {
-          handleEscapeAttempt(event);
+          event.preventDefault();
+          runEscapeAttempt();
           return;
         }
         openSadModal();
