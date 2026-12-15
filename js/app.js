@@ -575,19 +575,62 @@
     if (!imgEl) return;
     const targetId = fallbackId || imgEl.dataset.fallbackId;
     const svgFallback = targetId ? document.getElementById(targetId) : null;
+    let loadTimer = null;
+
+    const clearTimer = () => {
+      if (loadTimer) {
+        clearTimeout(loadTimer);
+        loadTimer = null;
+      }
+    };
 
     const showFallback = () => {
+      clearTimer();
       imgEl.classList.add('is-hidden');
+      imgEl.style.display = 'none';
       if (svgFallback) {
         svgFallback.classList.remove('is-hidden');
+        svgFallback.style.display = 'flex';
         svgFallback.removeAttribute('aria-hidden');
       }
     };
 
+    const hasValidImage = () =>
+      imgEl.complete && imgEl.naturalWidth > 16 && imgEl.naturalHeight > 16;
+
+    const evaluateImage = () => {
+      clearTimer();
+      if (hasValidImage()) {
+        imgEl.classList.remove('is-hidden');
+        imgEl.style.display = '';
+        if (svgFallback) {
+          svgFallback.classList.add('is-hidden');
+          svgFallback.style.display = '';
+          svgFallback.setAttribute('aria-hidden', 'true');
+        }
+      } else {
+        showFallback();
+      }
+    };
+
+    const armTimeout = () => {
+      clearTimer();
+      if (imgEl.complete) {
+        evaluateImage();
+        return;
+      }
+      loadTimer = setTimeout(() => {
+        if (!hasValidImage()) {
+          showFallback();
+        }
+      }, 2500);
+    };
+
     imgEl.addEventListener('error', showFallback);
-    if (imgEl.complete && imgEl.naturalWidth === 0) {
-      showFallback();
-    }
+    imgEl.addEventListener('load', evaluateImage);
+    imgEl._rearmFallback = armTimeout;
+
+    armTimeout();
   }
 
   function triggerHeartBurst(originEl, symbols = ['💖', '💗', '✨', '💕']) {
@@ -684,6 +727,9 @@
   function setupStage2(chimePlayer) {
     const stage2Gif = document.getElementById('stage2-gif');
     const svgMouth = document.getElementById('stage2-svg-mouth');
+    const svgBrowL = document.getElementById('stage2-svg-brow-l');
+    const svgBrowR = document.getElementById('stage2-svg-brow-r');
+    const svgPuff = document.getElementById('stage2-svg-puff');
     const kovamValueEl = document.getElementById('kovam-value');
     const kovamFillEl = document.getElementById('kovam-fill');
     const kovamBarEl = document.getElementById('kovam-progressbar');
@@ -698,27 +744,42 @@
       100: {
         emoji: '😤',
         gif: 'https://media.tenor.com/9zmtHZ0tIhgAAAAi/angry-cat.gif',
-        mouth: 'M90 104 Q100 98 110 104',
+        mouth: 'M94 107 Q105 100 116 107',
+        browL: 'M74 72 L92 78',
+        browR: 'M136 72 L118 78',
+        puff: '💢',
       },
       75: {
         emoji: '😒',
         gif: 'https://media.tenor.com/f1tG1yT3E3oAAAAi/peach-cat-sad.gif',
-        mouth: 'M90 102 Q100 100 110 102',
+        mouth: 'M94 105 Q105 103 116 105',
+        browL: 'M74 74 L92 76',
+        browR: 'M136 74 L118 76',
+        puff: '😒',
       },
       50: {
         emoji: '🥺',
         gif: 'https://media.tenor.com/u2-7-r7X9wAAAAAC/cute-cat-crying.gif',
-        mouth: 'M90 101 Q100 104 110 101',
+        mouth: 'M94 104 Q105 106 116 104',
+        browL: 'M74 76 Q83 71 92 75',
+        browR: 'M136 76 Q127 71 118 75',
+        puff: '🥺',
       },
       25: {
         emoji: '🥹',
         gif: 'https://media.tenor.com/5v8sN5kC6dIAAAAi/mocha-bear-blush.gif',
-        mouth: 'M89 100 Q100 107 111 100',
+        mouth: 'M93 102 Q105 110 117 102',
+        browL: 'M75 73 Q84 68 92 72',
+        browR: 'M135 73 Q126 68 118 72',
+        puff: '✨',
       },
       0: {
         emoji: '🥰',
         gif: 'https://media.tenor.com/v1r3i3x_L3sAAAAi/milk-and-mocha-hug.gif',
-        mouth: 'M87 98 Q100 111 113 98',
+        mouth: 'M91 100 Q105 115 119 100',
+        browL: 'M75 72 Q84 67 92 71',
+        browR: 'M135 72 Q126 67 118 71',
+        puff: '💖',
       },
     };
 
@@ -731,8 +792,12 @@
       }
       if (kovamBarEl) kovamBarEl.setAttribute('aria-valuenow', String(level));
       if (svgMouth) svgMouth.setAttribute('d', mood.mouth);
+      if (svgBrowL) svgBrowL.setAttribute('d', mood.browL);
+      if (svgBrowR) svgBrowR.setAttribute('d', mood.browR);
+      if (svgPuff) svgPuff.textContent = mood.puff;
       if (stage2Gif && !stage2Gif.classList.contains('is-hidden')) {
         stage2Gif.src = mood.gif;
+        stage2Gif._rearmFallback?.();
       }
     }
 
@@ -811,8 +876,7 @@
           if (claimedCount < couponBtns.length) {
             feedbackEl.textContent = `${note} (Innum ${couponBtns.length - claimedCount} coupon iruku, ellame claim pannu Pattu! 👑)`;
           } else {
-            feedbackEl.innerHTML =
-              'Superrr <strong>Chella Kutty</strong>! Ellaa 4 Queen coupons-um unakaga locked ✅💖';
+            feedbackEl.textContent = `${note} — Superrr Chella Kutty! Ellaa 4 Queen coupons-um unakaga locked ✅💖`;
           }
         }
 
