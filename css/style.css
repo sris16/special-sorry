@@ -151,6 +151,47 @@ body {
 }
 
 .progress-pill,
+.top-audio-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.now-playing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: min(260px, 78vw);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 249, 251, 0.92), rgba(230, 230, 250, 0.9));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 179, 198, 0.65);
+  box-shadow: 0 8px 22px rgba(179, 158, 181, 0.22);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--plum-text);
+  animation: fadeInReveal 0.35s ease;
+}
+
+.now-playing-prefix {
+  color: #c93b6b;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.now-playing-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--plum-muted);
+}
+
 .audio-toggle {
   background: var(--card-glass);
   backdrop-filter: blur(12px);
@@ -196,6 +237,47 @@ body {
   letter-spacing: 0.03em;
   padding-left: 4px;
   border-left: 1.5px solid rgba(179, 158, 181, 0.45);
+}
+
+.top-audio-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.now-playing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: min(260px, 78vw);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 249, 251, 0.92), rgba(230, 230, 250, 0.9));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 179, 198, 0.65);
+  box-shadow: 0 8px 22px rgba(179, 158, 181, 0.22);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--plum-text);
+  animation: fadeInReveal 0.35s ease;
+}
+
+.now-playing-prefix {
+  color: #c93b6b;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.now-playing-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--plum-muted);
 }
 
 .audio-toggle {
@@ -708,6 +790,16 @@ body {
   .top-bar {
     justify-content: center;
     padding: 14px 12px 6px;
+  }
+
+  .top-audio-group {
+    justify-content: center;
+  }
+
+  .now-playing-pill {
+    max-width: min(240px, 68vw);
+    padding: 8px 12px;
+    font-size: 0.78rem;
   }
 
   .stage-viewport {

@@ -31,16 +31,27 @@
       <span class="progress-count" id="progress-count">1 / 7</span>
     </div>
 
-    <button
-      type="button"
-      id="audio-toggle"
-      class="audio-toggle"
-      aria-pressed="false"
-      title="Soft Chime Music"
-    >
-      <span class="audio-icon" id="audio-icon">🔇</span>
-      <span class="audio-label" id="audio-label">Isai Off</span>
-    </button>
+    <div class="top-audio-group">
+      <div
+        id="now-playing-pill"
+        class="now-playing-pill is-hidden"
+        aria-live="polite"
+      >
+        <span class="now-playing-prefix">Now Playing ♪</span>
+        <span class="now-playing-title" id="now-playing-title">Mannipaaya - VTV 💌</span>
+      </div>
+
+      <button
+        type="button"
+        id="audio-toggle"
+        class="audio-toggle"
+        aria-pressed="false"
+        title="Isai / Music Toggle"
+      >
+        <span class="audio-icon" id="audio-icon">🔇</span>
+        <span class="audio-label" id="audio-label">Isai Off</span>
+      </button>
+    </div>
   </header>
 
   <!-- Main Stage Container -->

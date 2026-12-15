@@ -2,6 +2,53 @@
   'use strict';
 
   /* ========================================================================
+     0. Stage BGM Configuration (Set startTime in seconds for stanza cues)
+     ======================================================================== */
+  const MANNIPAAYA_TRACK = {
+    id: 'mannipaaya',
+    src: 'assets/audio/1-mannipaaya.mp3',
+    title: 'Mannipaaya - VTV 💌',
+    startTime: 0,
+    loop: true,
+  };
+
+  const MUNBE_VAA_TRACK = {
+    id: 'munbe-vaa',
+    src: 'assets/audio/4-munbe-vaa.mp3',
+    title: 'Munbe Vaa En Anbe Vaa 🌹',
+    startTime: 0,
+    loop: true,
+  };
+
+  const STAGE_BGM_CONFIG = {
+    1: MANNIPAAYA_TRACK,
+    2: MANNIPAAYA_TRACK,
+    3: {
+      id: 'thangamey',
+      src: 'assets/audio/2-thangamey.mp3',
+      title: 'Thangamey Unnathaan 👑',
+      startTime: 0,
+      loop: true,
+    },
+    4: {
+      id: 'kannaana',
+      src: 'assets/audio/3-kannaana-kanne.mp3',
+      title: 'Kannaana Kanne 💜',
+      startTime: 0,
+      loop: true,
+    },
+    5: MUNBE_VAA_TRACK,
+    6: MUNBE_VAA_TRACK,
+    7: {
+      id: 'anal-mele',
+      src: 'assets/audio/5-anal-mele.mp3',
+      title: 'Anal Mele Pani Thuli 💍',
+      startTime: 0,
+      loop: true,
+    },
+  };
+
+  /* ========================================================================
      1. Atmosphere: Continuous Floating Pastel Hearts & Soft Sparkles
      ======================================================================== */
   const atmosphereLayer = document.getElementById('atmosphere-layer');
@@ -63,13 +110,10 @@
   }
 
   /* ========================================================================
-     2. Soft Web Audio API Ambient Chimes
+     2. Soft Web Audio API Ambient Chimes + Stage BGM Crossfade Controller
      ======================================================================== */
   class AmbientChimePlayer {
-    constructor(toggleBtn, iconEl, labelEl) {
-      this.toggleBtn = toggleBtn;
-      this.iconEl = iconEl;
-      this.labelEl = labelEl;
+    constructor() {
       this.ctx = null;
       this.masterGain = null;
       this.isPlaying = false;
@@ -87,23 +131,25 @@
         659.25, // E5
         587.33, // D5
       ];
-
-      this.toggleBtn?.addEventListener('click', () => this.toggle());
     }
 
     ensureContext() {
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return false;
-        this.ctx = new AudioCtx();
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = 0.14;
-        this.masterGain.connect(this.ctx.destination);
+      try {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.14;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return true;
+      } catch {
+        return false;
       }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume();
-      }
-      return true;
     }
 
     playTone(freq, duration = 1.9, peak = 0.28) {
@@ -138,19 +184,20 @@
       overtone.stop(now + duration + 0.05);
     }
 
-    playSparkleChord() {
-      if (!this.isPlaying) return;
+    playSparkleChord(isAudioEnabled = true, softMode = false) {
+      if (!isAudioEnabled || !this.ensureContext()) return;
+      const peak = softMode ? 0.09 : 0.18;
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
         setTimeout(() => {
-          if (this.isPlaying) this.playTone(freq, 1.4, 0.18);
+          if (isAudioEnabled) this.playTone(freq, 1.3, peak);
         }, idx * 90);
       });
     }
 
     start() {
+      if (this.isPlaying) return;
       if (!this.ensureContext()) return;
       this.isPlaying = true;
-      this.updateUI();
 
       const tick = () => {
         if (!this.isPlaying) return;
@@ -169,22 +216,294 @@
         clearInterval(this.timerId);
         this.timerId = null;
       }
+    }
+  }
+
+  class StageMusicController {
+    constructor({
+      chimePlayer,
+      toggleBtn,
+      iconEl,
+      labelEl,
+      nowPlayingPill,
+      nowPlayingTitle,
+    }) {
+      this.chimePlayer = chimePlayer;
+      this.toggleBtn = toggleBtn;
+      this.iconEl = iconEl;
+      this.labelEl = labelEl;
+      this.nowPlayingPill = nowPlayingPill;
+      this.nowPlayingTitle = nowPlayingTitle;
+
+      this.isEnabled = false;
+      this.userMuted = false;
+      this.currentStage = 1;
+      this.currentTrackId = null;
+      this.activeAudio = null;
+      this.targetVolume = 0.65;
+      this.fadeDurationMs = 600;
+      this.loadRequestId = 0;
+      this.fadeCancels = new WeakMap();
+      this.failedTrackIds = new Set();
+
+      this.toggleBtn?.addEventListener('click', () => this.toggle());
+      this.updateUI();
+    }
+
+    cancelFade(audio) {
+      const cancel = this.fadeCancels.get(audio);
+      if (cancel) {
+        cancel();
+        this.fadeCancels.delete(audio);
+      }
+    }
+
+    fadeAudio(audio, fromVol, toVol, durationMs, onComplete) {
+      if (!audio) {
+        onComplete?.();
+        return;
+      }
+      this.cancelFade(audio);
+
+      let cancelled = false;
+      let rafId = 0;
+      const startTime = performance.now();
+
+      try {
+        audio.volume = Math.max(0, Math.min(1, fromVol));
+      } catch {
+        // Ignore volume assignment issues on restricted platforms
+      }
+
+      const step = (now) => {
+        if (cancelled) return;
+        const elapsed = now - startTime;
+        const t = durationMs > 0 ? Math.min(1, elapsed / durationMs) : 1;
+        const nextVol = fromVol + (toVol - fromVol) * t;
+
+        try {
+          audio.volume = Math.max(0, Math.min(1, nextVol));
+        } catch {
+          // Ignore
+        }
+
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          this.fadeCancels.delete(audio);
+          onComplete?.();
+        }
+      };
+
+      this.fadeCancels.set(audio, () => {
+        cancelled = true;
+        if (rafId) cancelAnimationFrame(rafId);
+      });
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    fadeOutAndDispose(audio) {
+      if (!audio) return;
+      const startVol = typeof audio.volume === 'number' ? audio.volume : this.targetVolume;
+      this.fadeAudio(audio, startVol, 0, this.fadeDurationMs, () => {
+        try {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+        } catch {
+          // Ignore cleanup errors
+        }
+      });
+    }
+
+    startFallbackChime(trackTitle) {
+      this.currentTrackId = null;
+      if (!this.isEnabled) return;
+      this.chimePlayer.start();
+      this.updateNowPlaying(trackTitle ? `Soft Chimes ✨` : 'Soft Chimes ✨');
+    }
+
+    loadAndPlayTrack(track) {
+      if (!track || !this.isEnabled) return;
+
+      if (this.failedTrackIds.has(track.id)) {
+        this.fadeOutAndDispose(this.activeAudio);
+        this.activeAudio = null;
+        this.startFallbackChime(track.title);
+        return;
+      }
+
+      const requestId = ++this.loadRequestId;
+      const outgoingAudio = this.activeAudio;
+
+      const audio = new Audio();
+      audio.preload = 'auto';
+      audio.loop = track.loop !== false;
+      audio.volume = 0;
+
+      let settled = false;
+
+      const handleFailure = (isMediaError = false) => {
+        if (settled) return;
+        settled = true;
+        if (isMediaError) {
+          this.failedTrackIds.add(track.id);
+        }
+        try {
+          audio.pause();
+          audio.removeAttribute('src');
+        } catch {
+          // Ignore
+        }
+        if (requestId === this.loadRequestId && this.isEnabled) {
+          if (outgoingAudio) {
+            this.fadeOutAndDispose(outgoingAudio);
+            this.activeAudio = null;
+          }
+          this.startFallbackChime(track.title);
+        }
+      };
+
+      let hasSeeked = false;
+      const seekToStartTime = () => {
+        if (hasSeeked || track.startTime <= 0 || audio.readyState < 1) return;
+        try {
+          const maxSeek =
+            Number.isFinite(audio.duration) && audio.duration > 0.5
+              ? audio.duration - 0.5
+              : track.startTime;
+          audio.currentTime = Math.max(0, Math.min(track.startTime, maxSeek));
+          hasSeeked = true;
+        } catch {
+          // Ignore seek failure if stream isn't seekable yet
+        }
+      };
+
+      audio.addEventListener('error', () => handleFailure(true), { once: true });
+      audio.addEventListener('loadedmetadata', seekToStartTime, { once: true });
+      audio.addEventListener('playing', seekToStartTime, { once: true });
+      audio.src = track.src;
+
+      if (audio.readyState >= 1) {
+        seekToStartTime();
+      }
+
+      try {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              if (settled || requestId !== this.loadRequestId || !this.isEnabled) {
+                try {
+                  audio.pause();
+                } catch {
+                  // Ignore
+                }
+                return;
+              }
+              settled = true;
+              this.chimePlayer.stop();
+              if (outgoingAudio && outgoingAudio !== audio) {
+                this.fadeOutAndDispose(outgoingAudio);
+              }
+              this.activeAudio = audio;
+              this.currentTrackId = track.id;
+              this.fadeAudio(audio, 0, this.targetVolume, this.fadeDurationMs);
+              this.updateNowPlaying(track.title);
+            })
+            .catch((err) => {
+              const isMediaErr = err && err.name !== 'NotAllowedError' && err.name !== 'AbortError';
+              handleFailure(isMediaErr);
+            });
+        }
+      } catch {
+        handleFailure(false);
+      }
+    }
+
+    setStage(stageNum) {
+      this.currentStage = stageNum;
+      const track = STAGE_BGM_CONFIG[stageNum];
+      if (!track || !this.isEnabled) return;
+
+      // Keep playing seamlessly when adjacent stages share the same track id
+      if (
+        this.activeAudio &&
+        this.currentTrackId === track.id &&
+        !this.activeAudio.paused
+      ) {
+        this.updateNowPlaying(track.title);
+        return;
+      }
+
+      this.loadAndPlayTrack(track);
+    }
+
+    unlockAndStartOnEnvelope() {
+      if (this.userMuted) return;
+      if (!this.isEnabled) {
+        this.isEnabled = true;
+        this.updateUI();
+        this.setStage(this.currentStage);
+      }
+    }
+
+    enable() {
+      this.userMuted = false;
+      this.isEnabled = true;
+      this.updateUI();
+      this.setStage(this.currentStage);
+    }
+
+    disable() {
+      this.userMuted = true;
+      this.isEnabled = false;
+      this.loadRequestId += 1;
+      this.chimePlayer.stop();
+
+      if (this.activeAudio) {
+        const outgoing = this.activeAudio;
+        this.activeAudio = null;
+        this.currentTrackId = null;
+        this.fadeOutAndDispose(outgoing);
+      }
+
       this.updateUI();
     }
 
     toggle() {
-      if (this.isPlaying) {
-        this.stop();
+      if (this.isEnabled) {
+        this.disable();
       } else {
-        this.start();
+        this.enable();
       }
     }
 
+    playSparkleChord() {
+      const hasMp3Playing = Boolean(this.activeAudio && !this.activeAudio.paused);
+      this.chimePlayer.playSparkleChord(this.isEnabled, hasMp3Playing);
+    }
+
+    updateNowPlaying(titleText) {
+      if (!this.nowPlayingPill || !this.nowPlayingTitle) return;
+      if (!this.isEnabled || !titleText) {
+        this.nowPlayingPill.classList.add('is-hidden');
+        return;
+      }
+      this.nowPlayingTitle.textContent = titleText;
+      this.nowPlayingPill.classList.remove('is-hidden');
+    }
+
     updateUI() {
-      if (!this.toggleBtn || !this.iconEl || !this.labelEl) return;
-      this.toggleBtn.setAttribute('aria-pressed', String(this.isPlaying));
-      this.iconEl.textContent = this.isPlaying ? '🎵' : '🔇';
-      this.labelEl.textContent = this.isPlaying ? 'Isai On' : 'Isai Off';
+      if (this.toggleBtn && this.iconEl && this.labelEl) {
+        this.toggleBtn.setAttribute('aria-pressed', String(this.isEnabled));
+        this.iconEl.textContent = this.isEnabled ? '🎵' : '🔇';
+        this.labelEl.textContent = this.isEnabled ? 'Isai On' : 'Isai Off';
+      }
+      if (!this.isEnabled) {
+        this.updateNowPlaying(null);
+      }
     }
   }
 
@@ -243,6 +562,7 @@
       currentStage = targetStage;
       document.body.setAttribute('data-theme', `stage-${targetStage}`);
       updateProgressTracker(targetStage);
+      chimePlayer?.setStage?.(targetStage);
       chimePlayer?.playSparkleChord();
       isTransitioning = false;
     }, 420);
@@ -313,6 +633,7 @@
 
       envelopeBtn.classList.add('is-opening');
       envelopeBtn.setAttribute('aria-expanded', 'true');
+      chimePlayer?.unlockAndStartOnEnvelope?.();
       chimePlayer?.playSparkleChord();
 
       setTimeout(() => {
@@ -914,18 +1235,22 @@
     initAtmosphere();
     updateProgressTracker(1);
 
-    const chimePlayer = new AmbientChimePlayer(
-      document.getElementById('audio-toggle'),
-      document.getElementById('audio-icon'),
-      document.getElementById('audio-label')
-    );
+    const chimePlayer = new AmbientChimePlayer();
+    const musicController = new StageMusicController({
+      chimePlayer,
+      toggleBtn: document.getElementById('audio-toggle'),
+      iconEl: document.getElementById('audio-icon'),
+      labelEl: document.getElementById('audio-label'),
+      nowPlayingPill: document.getElementById('now-playing-pill'),
+      nowPlayingTitle: document.getElementById('now-playing-title'),
+    });
 
-    const resetStage1 = setupStage1(chimePlayer);
-    const resetStage2 = setupStage2(chimePlayer);
-    const resetStage3 = setupStage3(chimePlayer);
-    const resetStage4 = setupStage4(chimePlayer);
+    const resetStage1 = setupStage1(musicController);
+    const resetStage2 = setupStage2(musicController);
+    const resetStage3 = setupStage3(musicController);
+    const resetStage4 = setupStage4(musicController);
 
-    setupProposalStages(chimePlayer, () => {
+    setupProposalStages(musicController, () => {
       resetStage1();
       resetStage2();
       resetStage3();
