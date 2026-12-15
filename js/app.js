@@ -842,7 +842,7 @@
       });
       if (reactionEl) {
         reactionEl.innerHTML =
-          'Konjam kooda sirikkave maatiya <strong>Pattu</strong>? Try panni paaru please 🥺';
+          'Konjam kooda sirikkave maatiya <strong>Pattu</strong>? Try panni paaru di 🥺';
       }
       nextBtn?.classList.add('is-hidden');
     };
@@ -975,10 +975,10 @@
 
     const PLEADING_LINES = [
       'Ayyo Thangoo, No click pannatha 🥺',
-      'Pattu please yosi 😭',
+      'Pattu please yosi di 😭',
       'Bujji Kutty manasu irangatha? 🐱💔',
       'No button kooda unna Yes solla solluthu paaru 😂',
-      'Chella Kutty pleaseee 💕',
+      'Chella Kutty pleaseee di 💕',
       'Un Thangoo romba pavam la Pattu? 🥹💗',
       'Kovam ellam vittudu Bujji Kutty, YES thaan cute-a irukum 🌸',
       'Indha No button-eh oduthu paaru Chella Kutty! 🏃‍♂️💨',
@@ -988,7 +988,7 @@
 
     const INITIAL_PLEAD_MSG = {
       5: 'Manasara kekuren <strong>Bujji Kutty</strong>... oru chinna YES podhume 🥺💗',
-      6: 'Un kai pidichitu naan nadakkanum <strong>Chella Kutty</strong>... YES sollu da 🌹💕',
+      6: 'Un kai pidichitu naan nadakkanum <strong>Chella Kutty</strong>... YES sollu di 🌹💕',
       7: 'Indha kelvi-ku en uyire kaathutu iruku <strong>Bujji Kutty</strong>... YES mattum sollidu 💍✨',
     };
 
@@ -1110,7 +1110,7 @@
         if (celebrationBanner) celebrationBanner.textContent = 'Thank You En Thangoo! 💖🎉';
         if (celebrationMessage) {
           celebrationMessage.innerHTML =
-            'Enna mannichadhuku romba thanks <strong>Pattu</strong>! Un sirippa paathadhum en manase lesaayiduchu <strong>Chella Kutty</strong> 💕';
+            'Enna mannichadhuku romba thanks <strong>Pattu</strong>! Un sirippa paathadhum en manase lesaayiduchu di <strong>Chella Kutty</strong> 💕';
         }
         celebrationActions.innerHTML = '';
         const nextBtn = document.createElement('button');
@@ -1127,7 +1127,7 @@
         if (celebrationBanner) celebrationBanner.textContent = 'I Love You Too En Bujji Kutty! 🌹💖';
         if (celebrationMessage) {
           celebrationMessage.innerHTML =
-            'Indha ulagathulaye romba lucky aal naan thaan <strong>Thangoo</strong>! Eppovume un kaiya vida maaten <strong>Pattu</strong> 💞✨';
+            'Indha ulagathulaye romba lucky aal naan thaan <strong>Thangoo</strong>! Eppovume un kaiya vida maaten di <strong>Pattu</strong> 💞✨';
         }
         celebrationActions.innerHTML = '';
         const nextBtn = document.createElement('button');
@@ -1147,7 +1147,7 @@
         if (celebrationBanner) celebrationBanner.textContent = 'She Said YESSS! En Pondatti! 💍🎉💖';
         if (celebrationMessage) {
           celebrationMessage.innerHTML =
-            'En <strong>Rithika</strong> — En <strong>Pattu</strong>, En <strong>Thangoo</strong>, En <strong>Bujji Kutty</strong>, En <strong>Chella Kutty</strong>... Indha uyir irukura varaikum unna oru rani maari paathupen. Un kanneer thudaika, un sirippu kooda sirika, ella naalum un koodave nadapen. I Love You Forever &amp; Always! 👰‍♀️🤵‍♂️💕✨';
+            'En <strong>Rithika</strong> — En <strong>Pattu</strong>, En <strong>Thangoo</strong>, En <strong>Bujji Kutty</strong>, En <strong>Chella Kutty</strong>... Indha uyir irukura varaikum unna oru rani maari paathupen di. Un kanneer thudaika, un sirippu kooda sirika, ella naalum un koodave nadapen. I Love You Forever &amp; Always! 👰‍♀️🤵‍♂️💕✨';
         }
         celebrationActions.innerHTML = '';
         const replayBtn = document.createElement('button');
