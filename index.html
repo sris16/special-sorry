@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>En Pattu-kaga... 💌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Continuous Floating Hearts & Sparkles Background -->
+  <div id="atmosphere-layer" class="atmosphere-layer" aria-hidden="true"></div>
+
+  <!-- Top Bar: Progress Tracker (1/7 - 7/7) & Ambient Chime Toggle -->
+  <header class="top-bar">
+    <div class="progress-pill" aria-label="Stage progress">
+      <div class="progress-hearts" id="progress-hearts" role="list">
+        <span class="heart-dot is-active" data-step="1" role="listitem" title="Stage 1">💗</span>
+        <span class="heart-dot" data-step="2" role="listitem" title="Stage 2">🤍</span>
+        <span class="heart-dot" data-step="3" role="listitem" title="Stage 3">🤍</span>
+        <span class="heart-dot" data-step="4" role="listitem" title="Stage 4">🤍</span>
+        <span class="heart-dot" data-step="5" role="listitem" title="Stage 5">🤍</span>
+        <span class="heart-dot" data-step="6" role="listitem" title="Stage 6">🤍</span>
+        <span class="heart-dot" data-step="7" role="listitem" title="Stage 7">🤍</span>
+      </div>
+      <span class="progress-count" id="progress-count">1 / 7</span>
+    </div>
+
+    <button
+      type="button"
+      id="audio-toggle"
+      class="audio-toggle"
+      aria-pressed="false"
+      title="Soft Chime Music"
+    >
+      <span class="audio-icon" id="audio-icon">🔇</span>
+      <span class="audio-label" id="audio-label">Isai Off</span>
+    </button>
+  </header>
+
+  <!-- Main Stage Container -->
+  <main class="stage-viewport" id="stage-viewport">
+    <!-- ================= STAGE 1: HEARTFELT SORRY LETTER ================= -->
+    <section
+      id="stage-1"
+      class="stage is-active"
+      data-stage="1"
+      aria-labelledby="stage-1-heading"
+    >
+      <!-- Closed Envelope State -->
+      <div id="envelope-wrapper" class="envelope-wrapper">
+        <button
+          type="button"
+          id="love-envelope"
+          class="love-envelope"
+          aria-expanded="false"
+          aria-controls="letter-card"
+        >
+          <span class="envelope-glow" aria-hidden="true"></span>
+          <span class="envelope-body">
+            <span class="envelope-back"></span>
+            <span class="envelope-letter-peek">
+              <span class="peek-line short"></span>
+              <span class="peek-line"></span>
+              <span class="peek-heart">💖</span>
+            </span>
+            <span class="envelope-flap"></span>
+            <span class="envelope-front-left"></span>
+            <span class="envelope-front-right"></span>
+            <span class="envelope-front-bottom"></span>
+            <span class="wax-seal" aria-hidden="true">💌</span>
+          </span>
+          <span class="envelope-prompt" id="stage-1-heading">
+            En Pattu-kaga Oru Chinna Letter... Tap to Open 💌
+          </span>
+          <span class="envelope-subhint">Konjam manasu vachu open pannu Chella Kutty ✨</span>
+        </button>
+      </div>
+
+      <!-- Opened Letter Card State -->
+      <article id="letter-card" class="glass-card letter-card is-hidden" aria-hidden="true">
+        <div class="card-ribbon" aria-hidden="true">✨ En Manasula Irundhu ✨</div>
+
+        <!-- Cute Apologizing Cat GIF + Animated Inline SVG Cat Fallback -->
+        <div class="apology-media">
+          <img
+            id="apology-gif"
+            class="apology-gif"
+            src="https://media.tenor.com/u2-7-r7X9wAAAAAC/cute-cat-crying.gif"
+            alt="Cute apologizing kitty"
+            loading="eager"
+          />
+          <div id="apology-svg-fallback" class="apology-svg-fallback is-hidden" aria-hidden="true">
+            <svg
+              class="cute-cat-svg"
+              viewBox="0 0 200 180"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="Cute cat holding a heart"
+            >
+              <!-- Soft aura -->
+              <circle cx="100" cy="95" r="74" fill="#FFE6EE" opacity="0.8" />
+              <!-- Ears -->
+              <path d="M52 72 L44 30 L80 54 Z" fill="#FFFDFD" stroke="#B39EB5" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M55 64 L50 40 L72 55 Z" fill="#FFB3C6" />
+              <path d="M148 72 L156 30 L120 54 Z" fill="#FFFDFD" stroke="#B39EB5" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M145 64 L150 40 L128 55 Z" fill="#FFB3C6" />
+              <!-- Cat Head & Body -->
+              <ellipse cx="100" cy="128" rx="44" ry="34" fill="#FFFDFD" stroke="#B39EB5" stroke-width="3.5" />
+              <ellipse cx="100" cy="82" rx="48" ry="40" fill="#FFFDFD" stroke="#B39EB5" stroke-width="3.5" />
+              <!-- Cheeks -->
+              <ellipse cx="68" cy="90" rx="9" ry="5.5" fill="#FFB3C6" opacity="0.85" />
+              <ellipse cx="132" cy="90" rx="9" ry="5.5" fill="#FFB3C6" opacity="0.85" />
+              <!-- Pleading Eyes -->
+              <circle cx="80" cy="78" r="7.5" fill="#4A2545" />
+              <circle cx="77.5" cy="75.5" r="2.5" fill="#FFFFFF" />
+              <circle cx="82.5" cy="80" r="1.3" fill="#FFFFFF" />
+              <circle cx="120" cy="78" r="7.5" fill="#4A2545" />
+              <circle cx="117.5" cy="75.5" r="2.5" fill="#FFFFFF" />
+              <circle cx="122.5" cy="80" r="1.3" fill="#FFFFFF" />
+              <!-- Little Tear Drops -->
+              <path class="cat-tear" d="M72 86 C69 91, 75 95, 72 86 Z" fill="#A2D2FF" />
+              <path class="cat-tear" d="M128 86 C125 91, 131 95, 128 86 Z" fill="#A2D2FF" />
+              <!-- Cute Nose & Sad-Cute Mouth -->
+              <polygon points="96,86 104,86 100,90" fill="#FF85A1" />
+              <path d="M93 93 Q100 89 107 93" fill="none" stroke="#4A2545" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Whiskers -->
+              <line x1="48" y1="80" x2="64" y2="83" stroke="#B39EB5" stroke-width="2" stroke-linecap="round" />
+              <line x1="46" y1="90" x2="63" y2="90" stroke="#B39EB5" stroke-width="2" stroke-linecap="round" />
+              <line x1="152" y1="80" x2="136" y2="83" stroke="#B39EB5" stroke-width="2" stroke-linecap="round" />
+              <line x1="154" y1="90" x2="137" y2="90" stroke="#B39EB5" stroke-width="2" stroke-linecap="round" />
+              <!-- Paws holding Heart -->
+              <g class="cat-heart-group">
+                <path
+                  d="M100 144 C100 144 74 128 74 112 C74 103 82 98 90 102 C95 104 98 108 100 111 C102 108 105 104 110 102 C118 98 126 103 126 112 C126 128 100 144 100 144 Z"
+                  fill="#FF85A1"
+                  stroke="#E05A7A"
+                  stroke-width="2.5"
+                />
+                <path d="M84 110 Q88 105 93 108" fill="none" stroke="#FFE6EE" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+              <ellipse cx="75" cy="126" rx="10" ry="8" fill="#FFFDFD" stroke="#B39EB5" stroke-width="3" />
+              <ellipse cx="125" cy="126" rx="10" ry="8" fill="#FFFDFD" stroke="#B39EB5" stroke-width="3" />
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="letter-title">Romba Sorry, En Pattu... 💔</h1>
+
+        <div class="letter-body">
+          <p>
+            En <strong>Rithika</strong>, en <strong>Thangoo</strong>... naan pannadhu periya thappu dhaan.
+            Un manasa naan hurt pannadhuku enaku enna solradhune theriyala. Unaku valikura maari
+            nadandhukittadhu romba thappu — adha naan full-a accept pannikiren, <strong>Bujji Kutty</strong>.
+          </p>
+          <p>
+            Nee pesama irukura indha ovvoru nimishamum enaku romba kastama iruku da. Unoda silent-a
+            ennala thaangave mudiyala. Phone paathute iruken, oru chinna message varadha nu...
+            un sirippu illama indha naal full-a empty-a iruku <strong>Chella Kutty</strong>.
+          </p>
+          <p>
+            Un kovam nyayam dhaan, aana enaku oru chance kudu <strong>Pattu</strong>. Ellathayum
+            seri pannanum, un kannula thirumba andha cute smile-a paakanum. Un kooda pesama
+            irukuradhu dhaan en life-laye periya thandanai... please enna mannichidu da. 🥹💗
+          </p>
+        </div>
+
+        <div class="letter-signature">
+          — Unoda thappu purinjukitta uyir 💌
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" id="stage-1-next" class="cta-button pulse-button">
+            En Kovam Konjam Kuraiyuma Pattu? 🥺 ➡️
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= STAGE 2: FOUNDATION PLACEHOLDER ================= -->
+    <section
+      id="stage-2"
+      class="stage"
+      data-stage="2"
+      aria-labelledby="stage-2-heading"
+      hidden
+    >
+      <article class="glass-card placeholder-card">
+        <div class="card-ribbon" aria-hidden="true">🌸 Stage 2 Ready 🌸</div>
+        <h2 id="stage-2-heading" class="letter-title">Vaa Pattu, Next Step-ku Polam 🌷</h2>
+        <p class="letter-body center-text">
+          Stage 1 letter-a open panni padichadhuku romba thanks <strong>Thangoo</strong>!
+          Inime vara stages-la un <strong>Bujji Kutty</strong> manasa kulira vaikura cute surprises
+          iruku. Konjam wait pannu <strong>Chella Kutty</strong>, adutha stage ready aagitu iruku! 💖
+        </p>
+        <div class="stage-actions">
+          <button type="button" class="secondary-button" data-goto-stage="1">
+            ⬅️ Letter-a Thirumba Padi
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
