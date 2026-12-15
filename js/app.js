@@ -343,6 +343,18 @@
         }
       });
     });
+
+    return () => {
+      envelopeOpened = false;
+      envelopeBtn?.classList.remove('is-opening');
+      envelopeBtn?.setAttribute('aria-expanded', 'false');
+      envelopeWrapper?.classList.remove('is-hidden', 'is-fade-out');
+      if (letterCard) {
+        letterCard.classList.remove('is-revealed');
+        letterCard.classList.add('is-hidden');
+        letterCard.setAttribute('aria-hidden', 'true');
+      }
+    };
   }
 
   /* ========================================================================
@@ -434,6 +446,20 @@
     nextBtn?.addEventListener('click', () => {
       goToStage(3, chimePlayer);
     });
+
+    return () => {
+      anger = 100;
+      updateMood(100);
+      actionBtns.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('is-done');
+      });
+      if (reactionEl) {
+        reactionEl.innerHTML =
+          'Konjam kooda sirikkave maatiya <strong>Pattu</strong>? Try panni paaru please 🥺';
+      }
+      nextBtn?.classList.add('is-hidden');
+    };
   }
 
   /* ========================================================================
@@ -478,6 +504,19 @@
     nextBtn?.addEventListener('click', () => {
       goToStage(4, chimePlayer);
     });
+
+    return () => {
+      claimedCount = 0;
+      couponBtns.forEach((coupon) => {
+        coupon.classList.remove('is-claimed');
+        coupon.removeAttribute('aria-pressed');
+      });
+      if (feedbackEl) {
+        feedbackEl.innerHTML =
+          'Ovvoru coupon-ayum tap panni claim pannu <strong>Chella Kutty</strong> 👑✨';
+      }
+      nextBtn?.classList.add('is-hidden');
+    };
   }
 
   /* ========================================================================
@@ -513,10 +552,331 @@
     nextBtn?.addEventListener('click', () => {
       goToStage(5, chimePlayer);
     });
+
+    return () => {
+      flippedCount = 0;
+      cards.forEach((card) => {
+        card.classList.remove('is-flipped');
+        card.setAttribute('aria-pressed', 'false');
+      });
+      nextBtn?.classList.add('is-hidden');
+    };
   }
 
   /* ========================================================================
-     8. Bootstrap
+     8. Stages 5, 6, 7: Escaping No Button, Sad Modal & Celebration Finale
+     ======================================================================== */
+  function setupProposalStages(chimePlayer, resetPreviousStages) {
+    const stageGifs = [
+      'stage5-gif',
+      'stage6-gif',
+      'stage7-gif',
+      'sad-cat-gif',
+      'sad-baby-gif',
+      'celebration-couple-gif',
+      'celebration-baby-gif',
+    ];
+    stageGifs.forEach((id) => bindImageFallback(document.getElementById(id)));
+
+    const sadModal = document.getElementById('sad-pleading-modal');
+    const sadModalClose = document.getElementById('sad-modal-close');
+
+    const celebrationOverlay = document.getElementById('celebration-overlay');
+    const celebrationParticles = document.getElementById('celebration-particles');
+    const celebrationRibbon = document.getElementById('celebration-ribbon');
+    const celebrationBanner = document.getElementById('celebration-banner');
+    const celebrationMessage = document.getElementById('celebration-message');
+    const celebrationActions = document.getElementById('celebration-actions');
+
+    const PLEADING_LINES = [
+      'Ayyo Thangoo, No click pannatha 🥺',
+      'Pattu please yosi 😭',
+      'Bujji Kutty manasu irangatha? 🐱💔',
+      'No button kooda unna Yes solla solluthu paaru 😂',
+      'Chella Kutty pleaseee 💕',
+      'Un Thangoo romba pavam la Pattu? 🥹💗',
+      'Kovam ellam vittudu Bujji Kutty, YES thaan cute-a irukum 🌸',
+      'Indha No button-eh oduthu paaru Chella Kutty! 🏃‍♂️💨',
+      'Oru chinna YES click panna en ulagame sirikkum Thangoo ✨💖',
+      'Seri last try... innum konjam neram dhaan escape aagum Pattu 👀💘',
+    ];
+
+    const INITIAL_PLEAD_MSG = {
+      5: 'Manasara kekuren <strong>Bujji Kutty</strong>... oru chinna YES podhume 🥺💗',
+      6: 'Un kai pidichitu naan nadakkanum <strong>Chella Kutty</strong>... YES sollu da 🌹💕',
+      7: 'Indha kelvi-ku en uyire kaathutu iruku <strong>Bujji Kutty</strong>... YES mattum sollidu 💍✨',
+    };
+
+    const noAttempts = { 5: 0, 6: 0, 7: 0 };
+    let celebrationTimer = null;
+    let fireworkTimer = null;
+
+    function openSadModal() {
+      sadModal?.classList.remove('is-hidden');
+      chimePlayer?.playSparkleChord();
+    }
+
+    function closeSadModal() {
+      sadModal?.classList.add('is-hidden');
+    }
+
+    sadModalClose?.addEventListener('click', closeSadModal);
+
+    function spawnFallingCelebrationItem() {
+      if (!celebrationParticles) return;
+      const isConfetti = Math.random() > 0.48;
+      const el = document.createElement('span');
+
+      if (isConfetti) {
+        const colors = ['#FF85A1', '#FFD1DC', '#D8BFD8', '#B39EB5', '#FFD166', '#FFF9FB'];
+        el.className = 'confetti-piece';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      } else {
+        const hearts = ['💖', '💗', '💜', '💕', '🌸', '✨'];
+        el.className = 'fall-heart';
+        el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        el.style.fontSize = `${16 + Math.random() * 18}px`;
+      }
+
+      const duration = 3.2 + Math.random() * 2.8;
+      el.style.left = `${Math.random() * 100}%`;
+      el.style.animationDuration = `${duration}s`;
+      el.style.setProperty('--fx-drift', `${(Math.random() - 0.5) * 90}px`);
+      el.style.setProperty('--fx-rot', `${(Math.random() - 0.5) * 360}deg`);
+
+      celebrationParticles.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000 + 200);
+    }
+
+    function spawnFirework() {
+      if (!celebrationParticles) return;
+      const cx = 15 + Math.random() * 70;
+      const cy = 15 + Math.random() * 55;
+      const sparks = ['💖', '✨', '🌸', '💜', '💍', '🎉'];
+
+      for (let i = 0; i < 10; i += 1) {
+        const spark = document.createElement('span');
+        spark.className = 'firework-spark';
+        spark.textContent = sparks[i % sparks.length];
+        const angle = (Math.PI * 2 * i) / 10;
+        const dist = 50 + Math.random() * 70;
+        spark.style.left = `${cx}vw`;
+        spark.style.top = `${cy}vh`;
+        spark.style.setProperty('--bx', `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty('--by', `${Math.sin(angle) * dist}px`);
+        celebrationParticles.appendChild(spark);
+        setTimeout(() => spark.remove(), 1150);
+      }
+    }
+
+    function stopCelebrationEffects() {
+      if (celebrationTimer) {
+        clearInterval(celebrationTimer);
+        celebrationTimer = null;
+      }
+      if (fireworkTimer) {
+        clearInterval(fireworkTimer);
+        fireworkTimer = null;
+      }
+      if (celebrationParticles) {
+        celebrationParticles.innerHTML = '';
+      }
+    }
+
+    function closeCelebration() {
+      stopCelebrationEffects();
+      celebrationOverlay?.classList.add('is-hidden');
+    }
+
+    function resetAllStages() {
+      closeCelebration();
+      closeSadModal();
+      resetPreviousStages();
+
+      [5, 6, 7].forEach((stageNum) => {
+        noAttempts[stageNum] = 0;
+        const yesBtn = document.querySelector(`[data-yes-btn="${stageNum}"]`);
+        const noBtn = document.querySelector(`[data-no-btn="${stageNum}"]`);
+        const pleadMsg = document.querySelector(`[data-plead-msg="${stageNum}"]`);
+
+        if (yesBtn) yesBtn.style.transform = 'scale(1)';
+        if (noBtn) {
+          noBtn.classList.remove('is-escaping', 'is-caught');
+          noBtn.style.left = '';
+          noBtn.style.top = '';
+        }
+        if (pleadMsg) pleadMsg.innerHTML = INITIAL_PLEAD_MSG[stageNum];
+      });
+
+      goToStage(1, chimePlayer);
+    }
+
+    function openCelebrationForStage(stageNum) {
+      if (!celebrationOverlay || !celebrationActions) return;
+      stopCelebrationEffects();
+
+      for (let i = 0; i < 24; i += 1) {
+        setTimeout(spawnFallingCelebrationItem, i * 65);
+      }
+      celebrationTimer = setInterval(spawnFallingCelebrationItem, 160);
+
+      if (stageNum === 5) {
+        if (celebrationRibbon) celebrationRibbon.textContent = '🥺➡️🥰 Mannippu Kedachiduchu!';
+        if (celebrationBanner) celebrationBanner.textContent = 'Thank You En Thangoo! 💖🎉';
+        if (celebrationMessage) {
+          celebrationMessage.innerHTML =
+            'Enna mannichadhuku romba thanks <strong>Pattu</strong>! Un sirippa paathadhum en manase lesaayiduchu <strong>Chella Kutty</strong> 💕';
+        }
+        celebrationActions.innerHTML = '';
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'cta-button pulse-button';
+        nextBtn.textContent = 'Next: Innoru Mukkiyamana Kelvi Pattu 🌹 ➡️';
+        nextBtn.addEventListener('click', () => {
+          closeCelebration();
+          goToStage(6, chimePlayer);
+        });
+        celebrationActions.appendChild(nextBtn);
+      } else if (stageNum === 6) {
+        if (celebrationRibbon) celebrationRibbon.textContent = '🌹 Forever Love Locked 💍';
+        if (celebrationBanner) celebrationBanner.textContent = 'I Love You Too En Bujji Kutty! 🌹💖';
+        if (celebrationMessage) {
+          celebrationMessage.innerHTML =
+            'Indha ulagathulaye romba lucky aal naan thaan <strong>Thangoo</strong>! Eppovume un kaiya vida maaten <strong>Pattu</strong> 💞✨';
+        }
+        celebrationActions.innerHTML = '';
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'cta-button pulse-button';
+        nextBtn.textContent = 'Next: Last & Final Question Thangoo 👰‍♀️🤵‍♂️ ➡️';
+        nextBtn.addEventListener('click', () => {
+          closeCelebration();
+          goToStage(7, chimePlayer);
+        });
+        celebrationActions.appendChild(nextBtn);
+      } else if (stageNum === 7) {
+        spawnFirework();
+        fireworkTimer = setInterval(spawnFirework, 950);
+
+        if (celebrationRibbon) celebrationRibbon.textContent = '👰‍♀️🤵‍♂️ Grand Finale — Forever Yours 💍✨';
+        if (celebrationBanner) celebrationBanner.textContent = 'She Said YESSS! En Pondatti! 💍🎉💖';
+        if (celebrationMessage) {
+          celebrationMessage.innerHTML =
+            'En <strong>Rithika</strong> — En <strong>Pattu</strong>, En <strong>Thangoo</strong>, En <strong>Bujji Kutty</strong>, En <strong>Chella Kutty</strong>... Indha uyir irukura varaikum unna oru rani maari paathupen. Un kanneer thudaika, un sirippu kooda sirika, ella naalum un koodave nadapen. I Love You Forever &amp; Always! 👰‍♀️🤵‍♂️💕✨';
+        }
+        celebrationActions.innerHTML = '';
+        const replayBtn = document.createElement('button');
+        replayBtn.type = 'button';
+        replayBtn.className = 'cta-button pulse-button';
+        replayBtn.textContent = 'Replay Our Love Story 🔄';
+        replayBtn.addEventListener('click', resetAllStages);
+        celebrationActions.appendChild(replayBtn);
+      }
+
+      celebrationOverlay.classList.remove('is-hidden');
+      chimePlayer?.playSparkleChord();
+    }
+
+    function moveNoButtonSafely(stageNum, arena, yesBtn, noBtn) {
+      const arenaRect = arena.getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+      const btnWidth = noBtn.offsetWidth || 96;
+      const btnHeight = noBtn.offsetHeight || 44;
+
+      const pad = 10;
+      const minX = Math.max(pad, -arenaRect.left + pad);
+      const maxX = Math.min(
+        arena.clientWidth - btnWidth - pad,
+        window.innerWidth - arenaRect.left - btnWidth - pad
+      );
+      const minY = Math.max(pad, -arenaRect.top + pad);
+      const maxY = Math.min(
+        arena.clientHeight - btnHeight - pad,
+        window.innerHeight - arenaRect.top - btnHeight - pad
+      );
+
+      const safeMaxX = Math.max(minX, maxX);
+      const safeMaxY = Math.max(minY, maxY);
+
+      let chosenX = minX;
+      let chosenY = minY;
+
+      for (let attempt = 0; attempt < 18; attempt += 1) {
+        const candidateX = minX + Math.random() * (safeMaxX - minX);
+        const candidateY = minY + Math.random() * (safeMaxY - minY);
+
+        const candScreenLeft = arenaRect.left + candidateX;
+        const candScreenTop = arenaRect.top + candidateY;
+        const overlapsYes =
+          candScreenLeft < yesRect.right + 10 &&
+          candScreenLeft + btnWidth > yesRect.left - 10 &&
+          candScreenTop < yesRect.bottom + 10 &&
+          candScreenTop + btnHeight > yesRect.top - 10;
+
+        chosenX = candidateX;
+        chosenY = candidateY;
+        if (!overlapsYes) break;
+      }
+
+      noBtn.classList.add('is-escaping');
+      noBtn.style.left = `${chosenX}px`;
+      noBtn.style.top = `${chosenY}px`;
+    }
+
+    [5, 6, 7].forEach((stageNum) => {
+      const arena = document.querySelector(`[data-arena="${stageNum}"]`);
+      const yesBtn = document.querySelector(`[data-yes-btn="${stageNum}"]`);
+      const noBtn = document.querySelector(`[data-no-btn="${stageNum}"]`);
+      const pleadMsg = document.querySelector(`[data-plead-msg="${stageNum}"]`);
+
+      if (!arena || !yesBtn || !noBtn) return;
+
+      let lastEscapeAt = 0;
+
+      const handleEscapeAttempt = (event) => {
+        if (noAttempts[stageNum] >= 10) return;
+
+        event.preventDefault();
+        const now = Date.now();
+        if (now - lastEscapeAt < 140) return;
+        lastEscapeAt = now;
+
+        noAttempts[stageNum] += 1;
+        const count = noAttempts[stageNum];
+
+        // Scale YES button smoothly from 1.04 (attempt 1) to 1.35 (attempt 10)
+        const yesScale = 1.04 + ((count - 1) / 9) * 0.31;
+        yesBtn.style.transform = `scale(${yesScale.toFixed(3)})`;
+
+        if (pleadMsg) {
+          pleadMsg.textContent = PLEADING_LINES[(count - 1) % PLEADING_LINES.length];
+        }
+
+        if (count >= 10) {
+          noBtn.classList.add('is-caught');
+        }
+        moveNoButtonSafely(stageNum, arena, yesBtn, noBtn);
+      };
+
+      noBtn.addEventListener('mouseenter', handleEscapeAttempt);
+      noBtn.addEventListener('touchstart', handleEscapeAttempt, { passive: false });
+      noBtn.addEventListener('click', (event) => {
+        if (noAttempts[stageNum] < 10) {
+          handleEscapeAttempt(event);
+          return;
+        }
+        openSadModal();
+      });
+
+      yesBtn.addEventListener('click', () => {
+        triggerHeartBurst(yesBtn, ['💖', '💗', '✨', '🌹', '💍']);
+        openCelebrationForStage(stageNum);
+      });
+    });
+  }
+
+  /* ========================================================================
+     9. Bootstrap
      ======================================================================== */
   document.addEventListener('DOMContentLoaded', () => {
     initAtmosphere();
@@ -528,9 +888,16 @@
       document.getElementById('audio-label')
     );
 
-    setupStage1(chimePlayer);
-    setupStage2(chimePlayer);
-    setupStage3(chimePlayer);
-    setupStage4(chimePlayer);
+    const resetStage1 = setupStage1(chimePlayer);
+    const resetStage2 = setupStage2(chimePlayer);
+    const resetStage3 = setupStage3(chimePlayer);
+    const resetStage4 = setupStage4(chimePlayer);
+
+    setupProposalStages(chimePlayer, () => {
+      resetStage1();
+      resetStage2();
+      resetStage3();
+      resetStage4();
+    });
   });
 })();
