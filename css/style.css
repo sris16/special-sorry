@@ -720,6 +720,386 @@ body {
   }
 }
 
+/* ==========================================================================
+   Dynamic Stage Themes (Stages 2, 3, 4)
+   ========================================================================== */
+body {
+  transition: background 0.8s ease;
+}
+
+body[data-theme='stage-2'] {
+  background: linear-gradient(135deg, #e6e6fa 0%, #dcd0ff 38%, #ffd1dc 82%, #ffb3c6 100%);
+  background-size: 220% 220%;
+}
+
+body[data-theme='stage-3'] {
+  background: linear-gradient(135deg, #ffe5ec 0%, #ffd1dc 42%, #f7d6e0 72%, #f4c2c2 100%);
+  background-size: 220% 220%;
+}
+
+body[data-theme='stage-4'] {
+  background: linear-gradient(135deg, #d8bfd8 0%, #cbb4d4 36%, #e6e6fa 70%, #ffc2d4 100%);
+  background-size: 220% 220%;
+}
+
+.stage-subtitle {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--plum-muted);
+  margin-bottom: 18px;
+}
+
+.stage-subtitle strong {
+  color: #c93b6b;
+}
+
+/* ==========================================================================
+   Stage 2: Kovam Meter & Action Chips
+   ========================================================================== */
+.kovam-meter-box {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1.5px solid rgba(255, 179, 198, 0.75);
+  border-radius: 22px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.kovam-meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.kovam-value {
+  color: #c93b6b;
+  font-size: 1.05rem;
+}
+
+.kovam-track {
+  width: 100%;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(230, 230, 250, 0.85);
+  border: 1.5px solid rgba(179, 158, 181, 0.45);
+  overflow: hidden;
+}
+
+.kovam-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff85a1, #ff5d8f, #b39eb5);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.6s ease;
+}
+
+.kovam-fill.is-happy {
+  background: linear-gradient(90deg, #ffb3c6, #ff85a1);
+}
+
+.kovam-reaction {
+  margin-top: 12px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--plum-text);
+  min-height: 1.5em;
+}
+
+.kovam-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.action-chip {
+  position: relative;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--plum-text);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1.5px solid rgba(255, 133, 161, 0.55);
+  border-radius: 18px;
+  padding: 13px 14px;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.25s ease, opacity 0.25s ease;
+  box-shadow: 0 6px 14px rgba(179, 158, 181, 0.2);
+}
+
+.action-chip:hover:not(:disabled) {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, #fff0f5, #f5f0ff);
+  box-shadow: 0 10px 20px rgba(255, 133, 161, 0.3);
+}
+
+.action-chip.is-done,
+.action-chip:disabled {
+  cursor: default;
+  background: linear-gradient(135deg, rgba(255, 209, 220, 0.55), rgba(230, 230, 250, 0.65));
+  border-color: rgba(179, 158, 181, 0.6);
+  color: var(--plum-muted);
+  opacity: 0.88;
+}
+
+.action-chip.is-done::after {
+  content: ' ✅';
+}
+
+/* Heart Burst Particles */
+.burst-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 50;
+  font-size: 1.25rem;
+  animation: burstOut 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes burstOut {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Stage 3: Rose-Gold Glow & Virtual Love Coupons
+   ========================================================================== */
+.stage3-card {
+  border-color: rgba(244, 194, 194, 0.85);
+  box-shadow: 0 20px 48px rgba(232, 165, 178, 0.4),
+    0 0 28px rgba(255, 209, 220, 0.45);
+}
+
+.rose-ribbon {
+  background: linear-gradient(90deg, #ffe5ec, #f9d5d3, #ffd1dc);
+  border-color: rgba(224, 159, 126, 0.55);
+}
+
+.coupons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.love-coupon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 14px;
+  border-radius: 20px;
+  border: 2px dashed rgba(229, 152, 155, 0.85);
+  background: linear-gradient(145deg, rgba(255, 250, 252, 0.96), rgba(255, 229, 236, 0.85));
+  font-family: var(--font-body);
+  color: var(--plum-text);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 8px 18px rgba(232, 165, 178, 0.22);
+}
+
+.love-coupon:hover:not(.is-claimed) {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(255, 133, 161, 0.32);
+}
+
+.coupon-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #b56576;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.coupon-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.coupon-stamp {
+  display: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff85a1, #e07a5f);
+  padding: 4px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  animation: stampPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes stampPop {
+  0% {
+    transform: scale(1.6) rotate(-10deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+}
+
+.love-coupon.is-claimed {
+  cursor: default;
+  border-style: solid;
+  border-color: #ff85a1;
+  background: linear-gradient(145deg, rgba(255, 232, 239, 0.95), rgba(255, 214, 224, 0.9));
+}
+
+.love-coupon.is-claimed .coupon-badge {
+  display: none;
+}
+
+.love-coupon.is-claimed .coupon-stamp {
+  display: inline-block;
+}
+
+.coupon-feedback {
+  margin-top: 16px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--plum-text);
+  min-height: 1.5em;
+}
+
+.coupon-feedback strong {
+  color: #c93b6b;
+}
+
+/* ==========================================================================
+   Stage 4: Twilight Lavender & Interactive Heart Flip Cards
+   ========================================================================== */
+.stage4-card {
+  border-color: rgba(216, 191, 216, 0.9);
+  box-shadow: 0 20px 48px rgba(155, 130, 175, 0.38),
+    0 6px 22px rgba(255, 133, 161, 0.22);
+}
+
+.lavender-ribbon {
+  background: linear-gradient(90deg, #e6e6fa, #f3d9fa, #ffd1dc);
+  border-color: rgba(179, 158, 181, 0.65);
+}
+
+.heart-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.heart-flip-card {
+  position: relative;
+  min-height: 195px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(179, 158, 181, 0.7);
+  background: linear-gradient(155deg, rgba(255, 249, 251, 0.95), rgba(230, 230, 250, 0.9));
+  padding: 18px 14px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  color: var(--plum-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background 0.35s ease;
+  box-shadow: 0 10px 22px rgba(179, 158, 181, 0.24);
+}
+
+.heart-flip-card:hover:not(.is-flipped) {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(179, 158, 181, 0.36);
+}
+
+.flip-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.flip-icon {
+  font-size: 2rem;
+}
+
+.flip-prompt {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--plum-text);
+}
+
+.flip-tap {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--plum-muted);
+  background: rgba(255, 209, 220, 0.65);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.flip-back {
+  display: none;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  font-weight: 600;
+  color: var(--plum-text);
+  animation: fadeInReveal 0.45s ease;
+}
+
+.flip-back strong {
+  color: #c93b6b;
+}
+
+@keyframes fadeInReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.heart-flip-card.is-flipped {
+  cursor: default;
+  background: linear-gradient(155deg, rgba(255, 240, 246, 0.98), rgba(242, 234, 255, 0.96));
+  border-color: var(--pink-vivid);
+  transform: scale(1.02);
+}
+
+.heart-flip-card.is-flipped .flip-front {
+  display: none;
+}
+
+.heart-flip-card.is-flipped .flip-back {
+  display: block;
+}
+
+@media (max-width: 680px) {
+  .kovam-actions,
+  .coupons-grid,
+  .heart-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .heart-flip-card {
+    min-height: 148px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   .love-envelope,
