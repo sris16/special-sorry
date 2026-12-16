@@ -729,15 +729,61 @@
     const nextBtn = document.getElementById('stage-1-next');
     const apologyGif = document.getElementById('apology-gif');
 
+    const secretModal = document.getElementById('secret-code-modal');
+    const secretCloseBtn = document.getElementById('secret-modal-close');
+    const pinInput = document.getElementById('secret-pin-input');
+    const pinBoxesEl = document.getElementById('pin-boxes');
+    const pinBoxes = Array.from(document.querySelectorAll('[data-pin-box]'));
+    const secretFeedback = document.getElementById('secret-code-feedback');
+    const keypadBtns = Array.from(document.querySelectorAll('[data-key]'));
+    const unlockBtn = document.getElementById('secret-unlock-btn');
+
+    const SECRET_CODE = '1816';
+    const DEFAULT_PIN_HINT = '4 digits type pannu illa keele tap pannu Chella Kutty 🦋';
+    let enteredPin = '';
+    let isValidatingPin = false;
+
     bindImageFallback(apologyGif, 'apology-svg-fallback');
 
     let envelopeOpened = false;
-    envelopeBtn?.addEventListener('click', () => {
+
+    function renderPinBoxes() {
+      pinBoxes.forEach((box, idx) => {
+        const ch = enteredPin[idx] || '';
+        box.textContent = ch;
+        box.classList.toggle('is-filled', Boolean(ch));
+        box.classList.toggle('is-active', !ch && idx === enteredPin.length);
+      });
+      if (pinInput && pinInput.value !== enteredPin) {
+        pinInput.value = enteredPin;
+      }
+    }
+
+    function openSecretModal() {
+      enteredPin = '';
+      isValidatingPin = false;
+      pinBoxesEl?.classList.remove('is-shake');
+      if (secretFeedback) {
+        secretFeedback.textContent = DEFAULT_PIN_HINT;
+        secretFeedback.classList.remove('is-error');
+      }
+      renderPinBoxes();
+      secretModal?.classList.remove('is-hidden');
+      setTimeout(() => {
+        pinInput?.focus({ preventScroll: true });
+      }, 80);
+    }
+
+    function closeSecretModal() {
+      secretModal?.classList.add('is-hidden');
+    }
+
+    function openEnvelopeReveal() {
       if (envelopeOpened) return;
       envelopeOpened = true;
 
-      envelopeBtn.classList.add('is-opening');
-      envelopeBtn.setAttribute('aria-expanded', 'true');
+      envelopeBtn?.classList.add('is-opening');
+      envelopeBtn?.setAttribute('aria-expanded', 'true');
       chimePlayer?.unlockAndStartOnEnvelope?.();
       chimePlayer?.playSparkleChord();
 
@@ -755,6 +801,103 @@
           });
         }
       }, 860);
+    }
+
+    function triggerWrongPin() {
+      isValidatingPin = true;
+      pinBoxesEl?.classList.remove('is-shake');
+      void pinBoxesEl?.offsetWidth;
+      pinBoxesEl?.classList.add('is-shake');
+
+      if (secretFeedback) {
+        secretFeedback.textContent =
+          'Ayyo thappu Pattu! Namma special number yosichu podu di 🥺💭';
+        secretFeedback.classList.add('is-error');
+      }
+
+      setTimeout(() => {
+        enteredPin = '';
+        renderPinBoxes();
+        pinBoxesEl?.classList.remove('is-shake');
+        isValidatingPin = false;
+      }, 520);
+    }
+
+    function validateEnteredPin() {
+      if (isValidatingPin) return;
+      if (enteredPin === SECRET_CODE) {
+        isValidatingPin = true;
+        triggerHeartBurst(pinBoxesEl, ['✨', '💖', '🔐', '💜', '🦋']);
+        if (secretFeedback) {
+          secretFeedback.textContent = 'Yayyy! Secret unlock aayiduchu En Uyir 💖✨';
+          secretFeedback.classList.remove('is-error');
+        }
+        // Preserve user gesture synchronously for mobile audio unlock
+        chimePlayer?.unlockAndStartOnEnvelope?.();
+        setTimeout(() => {
+          closeSecretModal();
+          openEnvelopeReveal();
+          isValidatingPin = false;
+        }, 220);
+      } else {
+        triggerWrongPin();
+      }
+    }
+
+    function updatePinValue(nextPin) {
+      if (isValidatingPin) return;
+      const sanitized = String(nextPin).replace(/\D/g, '').slice(0, 4);
+      enteredPin = sanitized;
+      if (secretFeedback && secretFeedback.classList.contains('is-error')) {
+        secretFeedback.textContent = DEFAULT_PIN_HINT;
+        secretFeedback.classList.remove('is-error');
+      }
+      renderPinBoxes();
+
+      if (enteredPin.length === 4) {
+        setTimeout(() => {
+          if (enteredPin.length === 4) {
+            validateEnteredPin();
+          }
+        }, 120);
+      }
+    }
+
+    pinBoxesEl?.addEventListener('click', () => {
+      pinInput?.focus({ preventScroll: true });
+    });
+
+    pinInput?.addEventListener('input', () => {
+      updatePinValue(pinInput.value);
+    });
+
+    pinInput?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        validateEnteredPin();
+      }
+    });
+
+    keypadBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (isValidatingPin) return;
+        const key = btn.dataset.key;
+        if (key === 'clear') {
+          updatePinValue('');
+        } else if (key === 'back') {
+          updatePinValue(enteredPin.slice(0, -1));
+        } else if (enteredPin.length < 4) {
+          updatePinValue(enteredPin + key);
+        }
+      });
+    });
+
+    unlockBtn?.addEventListener('click', validateEnteredPin);
+    secretCloseBtn?.addEventListener('click', closeSecretModal);
+
+    envelopeBtn?.addEventListener('click', () => {
+      if (envelopeOpened) return;
+      openSecretModal();
     });
 
     nextBtn?.addEventListener('click', () => {
@@ -772,6 +915,10 @@
 
     return () => {
       envelopeOpened = false;
+      enteredPin = '';
+      isValidatingPin = false;
+      closeSecretModal();
+      renderPinBoxes();
       envelopeBtn?.classList.remove('is-opening');
       envelopeBtn?.setAttribute('aria-expanded', 'false');
       envelopeWrapper?.classList.remove('is-hidden', 'is-fade-out');
@@ -805,42 +952,42 @@
     const moodByAnger = {
       100: {
         emoji: '😤',
-        gif: 'https://media.tenor.com/9zmtHZ0tIhgAAAAi/angry-cat.gif',
-        mouth: 'M94 107 Q105 100 116 107',
-        browL: 'M74 72 L92 78',
-        browR: 'M136 72 L118 78',
+        gif: 'https://media.tenor.com/wWerB2KmHSMAAAAM/angry-bubu.gif',
+        mouth: 'M135 102 Q143 96 151 102',
+        browL: 'M123 73 L137 78',
+        browR: 'M163 73 L149 78',
         puff: '💢',
       },
       75: {
         emoji: '😒',
-        gif: 'https://media.tenor.com/f1tG1yT3E3oAAAAi/peach-cat-sad.gif',
-        mouth: 'M94 105 Q105 103 116 105',
-        browL: 'M74 74 L92 76',
-        browR: 'M136 74 L118 76',
+        gif: 'https://media.tenor.com/GAnWQh5LnF0AAAAM/love.gif',
+        mouth: 'M135 101 Q143 99 151 101',
+        browL: 'M124 75 L137 77',
+        browR: 'M162 75 L149 77',
         puff: '😒',
       },
       50: {
         emoji: '🥺',
-        gif: 'https://media.tenor.com/u2-7-r7X9wAAAAAC/cute-cat-crying.gif',
-        mouth: 'M94 104 Q105 106 116 104',
-        browL: 'M74 76 Q83 71 92 75',
-        browR: 'M136 76 Q127 71 118 75',
+        gif: 'https://media.tenor.com/d2bfKgblQcsAAAAj/dudu-sorry-bubu-dudu-for-give.gif',
+        mouth: 'M135 100 Q143 102 151 100',
+        browL: 'M124 76 Q131 72 137 75',
+        browR: 'M162 76 Q155 72 149 75',
         puff: '🥺',
       },
       25: {
         emoji: '🥹',
-        gif: 'https://media.tenor.com/5v8sN5kC6dIAAAAi/mocha-bear-blush.gif',
-        mouth: 'M93 102 Q105 110 117 102',
-        browL: 'M75 73 Q84 68 92 72',
-        browR: 'M135 73 Q126 68 118 72',
+        gif: 'https://media.tenor.com/GFhBJFNlUD4AAAAM/dudu-hug-bubu-dudu-hug.gif',
+        mouth: 'M134 99 Q143 106 152 99',
+        browL: 'M124 74 Q131 70 137 73',
+        browR: 'M162 74 Q155 70 149 73',
         puff: '✨',
       },
       0: {
         emoji: '🥰',
-        gif: 'https://media.tenor.com/v1r3i3x_L3sAAAAi/milk-and-mocha-hug.gif',
-        mouth: 'M91 100 Q105 115 119 100',
-        browL: 'M75 72 Q84 67 92 71',
-        browR: 'M135 72 Q126 67 118 71',
+        gif: 'https://media.tenor.com/-aXTLM7y1oAAAAAM/bubu-dudu-bears.gif',
+        mouth: 'M133 98 Q143 109 153 98',
+        browL: 'M124 73 Q131 69 137 72',
+        browR: 'M162 73 Q155 69 149 72',
         puff: '💖',
       },
     };
@@ -1079,10 +1226,10 @@
       'stage6-gif',
       'stage7-gif',
       'stage8-gif',
-      'sad-cat-gif',
-      'sad-baby-gif',
+      'sad-bubu-gif',
+      'sad-dudu-gif',
       'celebration-couple-gif',
-      'celebration-baby-gif',
+      'celebration-dudu-gif',
     ];
     stageGifs.forEach((id) => bindImageFallback(document.getElementById(id)));
 
