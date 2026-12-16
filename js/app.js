@@ -59,7 +59,60 @@
      1. Atmosphere: Continuous Floating Pastel Hearts & Soft Sparkles
      ======================================================================== */
   const atmosphereLayer = document.getElementById('atmosphere-layer');
+  const butterflyLayer = document.getElementById('butterfly-layer');
   const HEART_SYMBOLS = ['💗', '💖', '💕', '🩷', '💜', '🤍'];
+
+  const BUTTERFLY_PRESETS = [
+    { x0: '8vw', x1: '26vw', x2: '18vw', x3: '42vw', size: 28, duration: 15, delay: 0, flap: 0.42, wing: '#FFB3C6', accent: '#FF85A1', opacity: 0.76 },
+    { x0: '76vw', x1: '58vw', x2: '68vw', x3: '46vw', size: 25, duration: 17, delay: 1.8, flap: 0.48, wing: '#D8BFD8', accent: '#B39EB5', opacity: 0.74 },
+    { x0: '22vw', x1: '40vw', x2: '34vw', x3: '60vw', size: 30, duration: 18, delay: 3.4, flap: 0.45, wing: '#FFD1DC', accent: '#FF85A1', opacity: 0.78 },
+    { x0: '86vw', x1: '70vw', x2: '78vw', x3: '58vw', size: 24, duration: 14, delay: 5.1, flap: 0.39, wing: '#E6E6FA', accent: '#B39EB5', opacity: 0.72 },
+    { x0: '14vw', x1: '32vw', x2: '48vw', x3: '72vw', size: 26, duration: 19, delay: 6.7, flap: 0.46, wing: '#FFC2D4', accent: '#FF5D8F', opacity: 0.72 },
+    { x0: '64vw', x1: '48vw', x2: '36vw', x3: '18vw', size: 29, duration: 16, delay: 8.5, flap: 0.44, wing: '#E6CCF5', accent: '#9D7BB0', opacity: 0.75 },
+    { x0: '42vw', x1: '58vw', x2: '50vw', x3: '76vw', size: 23, duration: 15, delay: 10.2, flap: 0.41, wing: '#FFD1DC', accent: '#FF85A1', opacity: 0.7 },
+    { x0: '52vw', x1: '36vw', x2: '44vw', x3: '24vw', size: 27, duration: 17.5, delay: 12.0, flap: 0.47, wing: '#D8BFD8', accent: '#B39EB5', opacity: 0.74 },
+  ];
+
+  function createButterflyElement(preset) {
+    const wrapper = document.createElement('span');
+    wrapper.className = 'flying-butterfly';
+    wrapper.style.setProperty('--bf-x0', preset.x0);
+    wrapper.style.setProperty('--bf-x1', preset.x1);
+    wrapper.style.setProperty('--bf-x2', preset.x2);
+    wrapper.style.setProperty('--bf-x3', preset.x3);
+    wrapper.style.setProperty('--bf-size', `${preset.size}px`);
+    wrapper.style.setProperty('--bf-duration', `${preset.duration}s`);
+    wrapper.style.setProperty('--bf-delay', `${preset.delay}s`);
+    wrapper.style.setProperty('--bf-flap', `${preset.flap}s`);
+    wrapper.style.setProperty('--bf-opacity', String(preset.opacity));
+
+    wrapper.innerHTML = `
+      <svg class="butterfly-svg" viewBox="0 0 40 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g class="bf-wing-left">
+          <path d="M19 18 C14 5, 3 5, 4 15 C4 20, 12 22, 19 19 Z" fill="${preset.wing}" stroke="${preset.accent}" stroke-width="1.4" />
+          <path d="M19 20 C12 21, 6 27, 10 31 C14 34, 18 28, 19 22 Z" fill="${preset.wing}" stroke="${preset.accent}" stroke-width="1.3" opacity="0.92" />
+          <circle cx="11" cy="14" r="2.1" fill="#FFF9FB" opacity="0.85" />
+        </g>
+        <g class="bf-wing-right">
+          <path d="M21 18 C26 5, 37 5, 36 15 C36 20, 28 22, 21 19 Z" fill="${preset.wing}" stroke="${preset.accent}" stroke-width="1.4" />
+          <path d="M21 20 C28 21, 34 27, 30 31 C26 34, 22 28, 21 22 Z" fill="${preset.wing}" stroke="${preset.accent}" stroke-width="1.3" opacity="0.92" />
+          <circle cx="29" cy="14" r="2.1" fill="#FFF9FB" opacity="0.85" />
+        </g>
+        <ellipse cx="20" cy="20" rx="1.6" ry="7.5" fill="#4A2545" />
+        <path d="M19 13 Q16 8 14 9" fill="none" stroke="#4A2545" stroke-width="1.2" stroke-linecap="round" />
+        <path d="M21 13 Q24 8 26 9" fill="none" stroke="#4A2545" stroke-width="1.2" stroke-linecap="round" />
+      </svg>
+    `;
+    return wrapper;
+  }
+
+  function initButterflies() {
+    if (!butterflyLayer) return;
+    butterflyLayer.innerHTML = '';
+    BUTTERFLY_PRESETS.forEach((preset) => {
+      butterflyLayer.appendChild(createButterflyElement(preset));
+    });
+  }
 
   function spawnFloatingHeart() {
     if (!atmosphereLayer) return;
@@ -105,6 +158,8 @@
   }
 
   function initAtmosphere() {
+    initButterflies();
+
     for (let i = 0; i < 8; i += 1) {
       setTimeout(spawnFloatingHeart, i * 320);
     }

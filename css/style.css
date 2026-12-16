@@ -134,6 +134,99 @@ body {
 }
 
 /* ==========================================================================
+   Gentle Flying Pastel Butterflies Layer
+   ========================================================================== */
+.butterfly-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.flying-butterfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--bf-size, 28px);
+  height: var(--bf-size, 28px);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: butterflyGlide var(--bf-duration, 16s) ease-in-out var(--bf-delay, 0s) infinite;
+}
+
+.butterfly-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px rgba(179, 158, 181, 0.28));
+}
+
+.bf-wing-left {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: wingFlutterLeft var(--bf-flap, 0.45s) ease-in-out infinite alternate;
+}
+
+.bf-wing-right {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: wingFlutterRight var(--bf-flap, 0.45s) ease-in-out infinite alternate;
+}
+
+@keyframes wingFlutterLeft {
+  0% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  100% {
+    transform: scaleX(0.38) rotate(-8deg);
+  }
+}
+
+@keyframes wingFlutterRight {
+  0% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  100% {
+    transform: scaleX(0.38) rotate(8deg);
+  }
+}
+
+@keyframes butterflyGlide {
+  0% {
+    transform: translate3d(var(--bf-x0, 10vw), 106vh, 0) rotate(var(--bf-tilt0, -10deg)) scale(0.88);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--bf-opacity, 0.72);
+  }
+  35% {
+    transform: translate3d(var(--bf-x1, 32vw), 72vh, 0) rotate(var(--bf-tilt1, 10deg)) scale(1);
+  }
+  65% {
+    transform: translate3d(var(--bf-x2, 58vw), 36vh, 0) rotate(var(--bf-tilt2, -8deg)) scale(0.96);
+  }
+  88% {
+    opacity: var(--bf-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(var(--bf-x3, 82vw), -12vh, 0) rotate(var(--bf-tilt3, 12deg)) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flying-butterfly,
+  .bf-wing-left,
+  .bf-wing-right {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
    Top Bar: Progress Tracker & Audio Toggle
    ========================================================================== */
 .top-bar {
