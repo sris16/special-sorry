@@ -37,9 +37,16 @@
       startTime: 0,
       loop: true,
     },
-    5: MUNBE_VAA_TRACK,
+    5: {
+      id: 'padapadakkum',
+      src: 'assets/audio/6-padapadakkum.mp3',
+      title: 'Padapadakkum Kannaala 💖',
+      startTime: 0,
+      loop: true,
+    },
     6: MUNBE_VAA_TRACK,
-    7: {
+    7: MUNBE_VAA_TRACK,
+    8: {
       id: 'anal-mele',
       src: 'assets/audio/5-anal-mele.mp3',
       title: 'Anal Mele Pani Thuli 💍',
@@ -508,9 +515,9 @@
   }
 
   /* ========================================================================
-     3. Stage Navigation & Progress Tracker (1/7 - 7/7)
+     3. Stage Navigation & Progress Tracker (1/8 - 8/8)
      ======================================================================== */
-  const TOTAL_STAGES = 7;
+  const TOTAL_STAGES = 8;
   let currentStage = 1;
   let isTransitioning = false;
 
@@ -949,13 +956,74 @@
   }
 
   /* ========================================================================
-     8. Stages 5, 6, 7: Escaping No Button, Sad Modal & Celebration Finale
+     7b. Stage 5: Exam Time Care & Aaruthal (3 Care Promises)
+     ======================================================================== */
+  function setupStage5(chimePlayer) {
+    const stage5Gif = document.getElementById('stage5-gif');
+    const promiseCards = Array.from(document.querySelectorAll('[data-care-promise]'));
+    const feedbackEl = document.getElementById('care-promise-feedback');
+    const nextBtn = document.getElementById('stage-5-next');
+
+    bindImageFallback(stage5Gif);
+
+    let acceptedCount = 0;
+
+    promiseCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        if (card.disabled) return;
+        card.disabled = true;
+        card.classList.add('is-accepted');
+        card.setAttribute('aria-pressed', 'true');
+        acceptedCount += 1;
+
+        triggerHeartBurst(card, ['💖', '🍲', '📚', '✨']);
+        chimePlayer?.playSparkleChord();
+
+        const reaction = card.dataset.reaction || '';
+        if (feedbackEl) {
+          if (acceptedCount < promiseCards.length) {
+            feedbackEl.textContent = `${reaction} (Innum ${promiseCards.length - acceptedCount} promise iruku Pattu 💕)`;
+          } else {
+            feedbackEl.innerHTML =
+              `${reaction} — Ella 3 promises-um locked <strong>Chella Kutty</strong>! Ippo next polama? 🤗💖`;
+          }
+        }
+
+        if (acceptedCount === promiseCards.length) {
+          setTimeout(() => {
+            nextBtn?.classList.remove('is-hidden');
+          }, 300);
+        }
+      });
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      goToStage(6, chimePlayer);
+    });
+
+    return () => {
+      acceptedCount = 0;
+      promiseCards.forEach((card) => {
+        card.disabled = false;
+        card.classList.remove('is-accepted');
+        card.removeAttribute('aria-pressed');
+      });
+      if (feedbackEl) {
+        feedbackEl.innerHTML =
+          'Indha 3 care promises-ayum tap panni accept pannu <strong>Thangoo</strong> 🥺💗';
+      }
+      nextBtn?.classList.add('is-hidden');
+    };
+  }
+
+  /* ========================================================================
+     8. Stages 6, 7, 8: Escaping No Button, Sad Modal & Celebration Finale
      ======================================================================== */
   function setupProposalStages(chimePlayer, resetPreviousStages) {
     const stageGifs = [
-      'stage5-gif',
       'stage6-gif',
       'stage7-gif',
+      'stage8-gif',
       'sad-cat-gif',
       'sad-baby-gif',
       'celebration-couple-gif',
@@ -987,12 +1055,12 @@
     ];
 
     const INITIAL_PLEAD_MSG = {
-      5: 'Manasara kekuren <strong>Bujji Kutty</strong>... oru chinna YES podhume 🥺💗',
-      6: 'Un kai pidichitu naan nadakkanum <strong>Chella Kutty</strong>... YES sollu di 🌹💕',
-      7: 'Indha kelvi-ku en uyire kaathutu iruku <strong>Bujji Kutty</strong>... YES mattum sollidu 💍✨',
+      6: 'Manasara kekuren <strong>Bujji Kutty</strong>... oru chinna YES podhume 🥺💗',
+      7: 'Un kai pidichitu naan nadakkanum <strong>Chella Kutty</strong>... YES sollu di 🌹💕',
+      8: 'Indha kelvi-ku en uyire kaathutu iruku <strong>Bujji Kutty</strong>... YES mattum sollidu 💍✨',
     };
 
-    const noAttempts = { 5: 0, 6: 0, 7: 0 };
+    const noAttempts = { 6: 0, 7: 0, 8: 0 };
     let celebrationTimer = null;
     let fireworkTimer = null;
 
@@ -1078,7 +1146,7 @@
       closeSadModal();
       resetPreviousStages();
 
-      [5, 6, 7].forEach((stageNum) => {
+      [6, 7, 8].forEach((stageNum) => {
         noAttempts[stageNum] = 0;
         const yesBtn = document.querySelector(`[data-yes-btn="${stageNum}"]`);
         const noBtn = document.querySelector(`[data-no-btn="${stageNum}"]`);
@@ -1105,7 +1173,7 @@
       }
       celebrationTimer = setInterval(spawnFallingCelebrationItem, 160);
 
-      if (stageNum === 5) {
+      if (stageNum === 6) {
         if (celebrationRibbon) celebrationRibbon.textContent = '🥺➡️🥰 Mannippu Kedachiduchu!';
         if (celebrationBanner) celebrationBanner.textContent = 'Thank You En Thangoo! 💖🎉';
         if (celebrationMessage) {
@@ -1119,10 +1187,10 @@
         nextBtn.textContent = 'Next: Innoru Mukkiyamana Kelvi Pattu 🌹 ➡️';
         nextBtn.addEventListener('click', () => {
           closeCelebration();
-          goToStage(6, chimePlayer);
+          goToStage(7, chimePlayer);
         });
         celebrationActions.appendChild(nextBtn);
-      } else if (stageNum === 6) {
+      } else if (stageNum === 7) {
         if (celebrationRibbon) celebrationRibbon.textContent = '🌹 Forever Love Locked 💍';
         if (celebrationBanner) celebrationBanner.textContent = 'I Love You Too En Bujji Kutty! 🌹💖';
         if (celebrationMessage) {
@@ -1136,10 +1204,10 @@
         nextBtn.textContent = 'Next: Last & Final Question Thangoo 👰‍♀️🤵‍♂️ ➡️';
         nextBtn.addEventListener('click', () => {
           closeCelebration();
-          goToStage(7, chimePlayer);
+          goToStage(8, chimePlayer);
         });
         celebrationActions.appendChild(nextBtn);
-      } else if (stageNum === 7) {
+      } else if (stageNum === 8) {
         spawnFirework();
         fireworkTimer = setInterval(spawnFirework, 950);
 
@@ -1217,7 +1285,7 @@
       noBtn.style.top = `${Math.round(chosenY)}px`;
     }
 
-    [5, 6, 7].forEach((stageNum) => {
+    [6, 7, 8].forEach((stageNum) => {
       const arena = document.querySelector(`[data-arena="${stageNum}"]`);
       const yesBtn = document.querySelector(`[data-yes-btn="${stageNum}"]`);
       const noBtn = document.querySelector(`[data-no-btn="${stageNum}"]`);
@@ -1313,12 +1381,14 @@
     const resetStage2 = setupStage2(musicController);
     const resetStage3 = setupStage3(musicController);
     const resetStage4 = setupStage4(musicController);
+    const resetStage5 = setupStage5(musicController);
 
     setupProposalStages(musicController, () => {
       resetStage1();
       resetStage2();
       resetStage3();
       resetStage4();
+      resetStage5();
     });
   });
 })();
